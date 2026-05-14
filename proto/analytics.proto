@@ -1,0 +1,35 @@
+syntax = "proto3";
+package analytics;
+
+message TicketStat {
+  string ticket_id = 1;
+  string branch_id = 2;
+  string service_type = 3;
+  int32  wait_time = 4;     // in seconds
+  int32  service_time = 5;  // in seconds
+  string date = 6;
+}
+
+message BranchReport {
+  string branch_id = 1;
+  int32  total_tickets = 2;
+  float  avg_wait_time = 3;
+  float  avg_service_time = 4;
+  int32  peak_hour = 5;
+  string date = 6;
+}
+
+message GetBranchReportRequest   { string branch_id = 1; string date = 2; }
+message GetBranchReportResponse  { BranchReport report = 1; }
+
+message GetWaitTimeRequest       { string branch_id = 1; string service_type = 2; }
+message GetWaitTimeResponse      { float avg_wait_time = 1; int32 queue_length = 2; }
+
+message GetTicketStatsRequest    { string branch_id = 1; string from = 2; string to = 3; }
+message GetTicketStatsResponse   { repeated TicketStat stats = 1; }
+
+service AnalyticsService {
+  rpc GetBranchReport  (GetBranchReportRequest)  returns (GetBranchReportResponse);
+  rpc GetWaitTime      (GetWaitTimeRequest)       returns (GetWaitTimeResponse);
+  rpc GetTicketStats   (GetTicketStatsRequest)    returns (GetTicketStatsResponse);
+}
