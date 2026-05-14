@@ -1,0 +1,40 @@
+syntax = "proto3";
+package queue;
+
+message Ticket {
+  string id = 1;
+  string user_id = 2;
+  string branch_id = 3;
+  string service_type = 4;
+  int32  number = 5;
+  string status = 6;
+  string created_at = 7;
+  string called_at = 8;
+}
+
+message CreateTicketRequest  { string user_id = 1; string branch_id = 2; string service_type = 3; }
+message CreateTicketResponse { Ticket ticket = 1; }
+
+message GetTicketRequest     { string ticket_id = 1; }
+message GetTicketResponse    { Ticket ticket = 1; }
+
+message GetQueueRequest      { string branch_id = 1; }
+message GetQueueResponse     { repeated Ticket tickets = 1; }
+
+message CallNextRequest      { string branch_id = 1; }
+message CallNextResponse     { Ticket ticket = 1; }
+
+message CloseTicketRequest   { string ticket_id = 1; }
+message CloseTicketResponse  { bool success = 1; }
+
+message DeleteTicketRequest  { string ticket_id = 1; }
+message DeleteTicketResponse { bool success = 1; }
+
+service QueueService {
+  rpc CreateTicket (CreateTicketRequest)  returns (CreateTicketResponse);
+  rpc GetTicket    (GetTicketRequest)     returns (GetTicketResponse);
+  rpc GetQueue     (GetQueueRequest)      returns (GetQueueResponse);
+  rpc CallNext     (CallNextRequest)      returns (CallNextResponse);
+  rpc CloseTicket  (CloseTicketRequest)   returns (CloseTicketResponse);
+  rpc DeleteTicket (DeleteTicketRequest)  returns (DeleteTicketResponse);
+}
