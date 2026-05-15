@@ -1,5 +1,4 @@
-syntax = "proto3"
-package user;
+syntax = "proto3"package user;
 
 message user {
     string user_id = 1;
