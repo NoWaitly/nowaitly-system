@@ -1,145 +1,105 @@
+const grpc = require('@grpc/grpc-js');
 const { v4: uuidv4 } = require('uuid');
 const db = require('../db');
 
-// ── CREATE BRANCH ──────────────────────────────────────────
 const createBranch = (call, callback) => {
   const { name, address, city } = call.request;
-  const branch_id = uuidv4();
-
+  const branch = {
+    branch_id: uuidv4(),
+    name,
+    address,
+    city,
+    status: 'OPEN',
+  };
   db.run(
-    `INSERT INTO branches (branch_id, name, address, city) VALUES (?, ?, ?, ?)`,
-    [branch_id, name, address, city],
+    'INSERT INTO branches (branch_id, name, address, city, status) VALUES (?, ?, ?, ?, ?)',
+    [branch.branch_id, branch.name, branch.address, branch.city, branch.status],
     function (err) {
-      if (err) return callback({ code: 13, message: err.message });
-      db.get(
-        `SELECT * FROM branches WHERE branch_id = ?`,
-        [branch_id],
-        (err, row) => {
-          if (err) return callback({ code: 13, message: err.message });
-          callback(null, { branch: row });
-        }
-      );
+      if (err) return callback({ code: grpc.status.INTERNAL, message: err.message });
+      callback(null, { branch });
     }
   );
 };
 
-// ── GET BRANCH ─────────────────────────────────────────────
 const getBranch = (call, callback) => {
-  const { branch_id } = call.request;
-
-  db.get(
-    `SELECT * FROM branches WHERE branch_id = ?`,
-    [branch_id],
-    (err, row) => {
-      if (err) return callback({ code: 13, message: err.message });
-      if (!row) return callback({ code: 5, message: 'Branch not found' });
-      callback(null, { branch: row });
-    }
-  );
+  db.get('SELECT * FROM branches WHERE branch_id = ?', [call.request.branch_id], (err, b) => {
+    if (err) return callback({ code: grpc.status.INTERNAL, message: err.message });
+    if (!b) return callback({ code: grpc.status.NOT_FOUND, message: 'Agence non trouvée' });
+    callback(null, { branch: b });
+  });
 };
 
-// ── GET ALL BRANCHES ───────────────────────────────────────
 const getAllBranches = (call, callback) => {
-  db.all(
-    `SELECT * FROM branches`,
-    [],
-    (err, rows) => {
-      if (err) return callback({ code: 13, message: err.message });
-      callback(null, { branches: rows });
-    }
-  );
+  db.all('SELECT * FROM branches', (err, branches) => {
+    if (err) return callback({ code: grpc.status.INTERNAL, message: err.message });
+    callback(null, { branches });
+  });
 };
 
-// ── UPDATE BRANCH ──────────────────────────────────────────
 const updateBranch = (call, callback) => {
   const { branch_id, name, address, status } = call.request;
-
   db.run(
-    `UPDATE branches SET name = ?, address = ?, status = ? WHERE branch_id = ?`,
+    'UPDATE branches SET name = ?, address = ?, status = ? WHERE branch_id = ?',
     [name, address, status, branch_id],
     function (err) {
-      if (err) return callback({ code: 13, message: err.message });
-      db.get(
-        `SELECT * FROM branches WHERE branch_id = ?`,
-        [branch_id],
-        (err, row) => {
-          if (err) return callback({ code: 13, message: err.message });
-          callback(null, { branch: row });
-        }
-      );
+      if (err) return callback({ code: grpc.status.INTERNAL, message: err.message });
+      if (this.changes === 0) return callback({ code: grpc.status.NOT_FOUND, message: 'Agence non trouvée' });
+      db.get('SELECT * FROM branches WHERE branch_id = ?', [branch_id], (err, b) => {
+        if (err) return callback({ code: grpc.status.INTERNAL, message: err.message });
+        callback(null, { branch: b });
+      });
     }
   );
 };
 
-// ── DELETE BRANCH ──────────────────────────────────────────
 const deleteBranch = (call, callback) => {
-  const { branch_id } = call.request;
-
-  db.run(
-    `DELETE FROM branches WHERE branch_id = ?`,
-    [branch_id],
-    function (err) {
-      if (err) return callback({ code: 13, message: err.message });
-      callback(null, { success: true, message: 'Branch deleted successfully' });
-    }
-  );
+  db.run('DELETE FROM branches WHERE branch_id = ?', [call.request.branch_id], function (err) {
+    if (err) return callback({ code: grpc.status.INTERNAL, message: err.message });
+    if (this.changes === 0) return callback({ code: grpc.status.NOT_FOUND, message: 'Agence non trouvée' });
+    callback(null, { success: true });
+  });
 };
 
-// ── CREATE COUNTER ─────────────────────────────────────────
 const createCounter = (call, callback) => {
   const { branch_id, agent_name, service_type } = call.request;
-  const counter_id = uuidv4();
-
-  db.run(
-    `INSERT INTO counters (counter_id, branch_id, agent_name, service_type) VALUES (?, ?, ?, ?)`,
-    [counter_id, branch_id, agent_name, service_type],
-    function (err) {
-      if (err) return callback({ code: 13, message: err.message });
-      db.get(
-        `SELECT * FROM counters WHERE counter_id = ?`,
-        [counter_id],
-        (err, row) => {
-          if (err) return callback({ code: 13, message: err.message });
-          callback(null, { counter: row });
-        }
-      );
-    }
-  );
+  db.get('SELECT * FROM branches WHERE branch_id = ?', [branch_id], (err, branch) => {
+    if (err) return callback({ code: grpc.status.INTERNAL, message: err.message });
+    if (!branch) return callback({ code: grpc.status.NOT_FOUND, message: 'Agence non trouvée' });
+    const counter = {
+      counter_id: uuidv4(),
+      branch_id,
+      agent_name,
+      service_type,
+      status: 'INACTIVE',
+    };
+    db.run(
+      'INSERT INTO counters (counter_id, branch_id, agent_name, service_type, status) VALUES (?, ?, ?, ?, ?)',
+      [counter.counter_id, counter.branch_id, counter.agent_name, counter.service_type, counter.status],
+      function (err) {
+        if (err) return callback({ code: grpc.status.INTERNAL, message: err.message });
+        callback(null, { counter });
+      }
+    );
+  });
 };
 
-// ── GET BRANCH COUNTERS ────────────────────────────────────
 const getBranchCounters = (call, callback) => {
-  const { branch_id } = call.request;
-
-  db.all(
-    `SELECT * FROM counters WHERE branch_id = ?`,
-    [branch_id],
-    (err, rows) => {
-      if (err) return callback({ code: 13, message: err.message });
-      callback(null, { counters: rows });
-    }
-  );
+  db.all('SELECT * FROM counters WHERE branch_id = ?', [call.request.branch_id], (err, counters) => {
+    if (err) return callback({ code: grpc.status.INTERNAL, message: err.message });
+    callback(null, { counters });
+  });
 };
 
-// ── UPDATE COUNTER STATUS ──────────────────────────────────
 const updateCounterStatus = (call, callback) => {
   const { counter_id, status } = call.request;
-
-  db.run(
-    `UPDATE counters SET status = ? WHERE counter_id = ?`,
-    [status, counter_id],
-    function (err) {
-      if (err) return callback({ code: 13, message: err.message });
-      db.get(
-        `SELECT * FROM counters WHERE counter_id = ?`,
-        [counter_id],
-        (err, row) => {
-          if (err) return callback({ code: 13, message: err.message });
-          callback(null, { counter: row });
-        }
-      );
-    }
-  );
+  db.run('UPDATE counters SET status = ? WHERE counter_id = ?', [status, counter_id], function (err) {
+    if (err) return callback({ code: grpc.status.INTERNAL, message: err.message });
+    if (this.changes === 0) return callback({ code: grpc.status.NOT_FOUND, message: 'Guichet non trouvé' });
+    db.get('SELECT * FROM counters WHERE counter_id = ?', [counter_id], (err, c) => {
+      if (err) return callback({ code: grpc.status.INTERNAL, message: err.message });
+      callback(null, { counter: c });
+    });
+  });
 };
 
 module.exports = {

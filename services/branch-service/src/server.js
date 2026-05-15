@@ -1,52 +1,20 @@
 const grpc = require('@grpc/grpc-js');
 const protoLoader = require('@grpc/proto-loader');
 const path = require('path');
+const handlers = require('./handlers/branch');
 
-// 🧠 Import your handlers
-const branchService = require('./handlers/branch');
-
-// 📦 Load proto file
 const PROTO_PATH = path.join(__dirname, '../../../proto/branch.proto');
-
-const packageDefinition = protoLoader.loadSync(PROTO_PATH, {
-  keepCase: true,
-  longs: String,
-  enums: String,
-  defaults: true,
-  oneofs: true,
+const packageDef = protoLoader.loadSync(PROTO_PATH, {
+  keepCase: true, longs: String, enums: String, defaults: true, oneofs: true,
 });
+const branchProto = grpc.loadPackageDefinition(packageDef).branch;
 
-const branchProto = grpc.loadPackageDefinition(packageDefinition).branch;
-
-// ⚙️ Create gRPC server
 const server = new grpc.Server();
+server.addService(branchProto.BranchService.service, handlers);
 
-// 🧩 Register services (IMPORTANT: matches proto service name)
-server.addService(branchProto.BranchService.service, {
-  CreateBranch: branchService.createBranch,
-  GetBranch: branchService.getBranch,
-  GetAllBranches: branchService.getAllBranches,
-  UpdateBranch: branchService.updateBranch,
-  DeleteBranch: branchService.deleteBranch,
-  CreateCounter: branchService.createCounter,
-  GetBranchCounters: branchService.getBranchCounters,
-  UpdateCounterStatus: branchService.updateCounterStatus,
+server.bindAsync('0.0.0.0:50055', grpc.ServerCredentials.createInsecure(), (err, port) => {
+  if (err) { console.error('[Branch Service] Error:', err); return; }
+  console.log(`[Branch Service] started on port ${port}`);
 });
-
-// 🌐 Server config
-const PORT = '50051';
-const HOST = `0.0.0.0:${PORT}`;
-
-// 🚀 Start server
-server.bindAsync(
-  HOST,
-  grpc.ServerCredentials.createInsecure(),
-  (err, port) => {
-    if (err) {
-      console.error('❌ gRPC server error:', err);
-      return;
-    }
-
-    console.log(`✅ BranchService gRPC running on ${HOST}`);
   }
 );
