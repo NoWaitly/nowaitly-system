@@ -13,8 +13,9 @@ async function startConsumer() {
     await consumer.connect();
     console.log('✅ Kafka Consumer connected !');
 
+    // Subscribe to all relevant topics for analytics
     await consumer.subscribe({ 
-      topics: ['ticket.created', 'ticket.closed'],
+      topics: ['ticket.created', 'ticket.called', 'ticket.closed', 'user.registered'],
       fromBeginning: false 
     });
 
@@ -23,7 +24,7 @@ async function startConsumer() {
         const event = JSON.parse(message.value.toString());
         console.log(`📥 [Analytics] topic="${topic}":`, event);
 
-        // 🟢 TICKET CREATED
+        // 🟢 TICKET CREATED - Track ticket creation
         if (topic === 'ticket.created') {
           addTicketStat({
             ticket_id:    event.ticket_id,
@@ -38,7 +39,18 @@ async function startConsumer() {
           console.log('✅ Ticket created tracked:', event.ticket_id);
         }
 
-        // 🔴 TICKET CLOSED
+        // 🟡 TICKET CALLED - Update ticket status to called
+        if (topic === 'ticket.called') {
+          const stats = getStats(event.branch_id);
+          const ticket = stats.find(t => t.ticket_id === event.ticket_id);
+
+          if (ticket) {
+            ticket.called_at = Date.now();
+            console.log('📞 Ticket called tracked:', event.ticket_id);
+          }
+        }
+
+        // 🔴 TICKET CLOSED - Track service completion
         if (topic === 'ticket.closed') {
           const stats = getStats(event.branch_id);
           const ticket = stats.find(t => t.ticket_id === event.ticket_id);
@@ -55,6 +67,12 @@ async function startConsumer() {
 
           console.log('📊 Ticket closed tracked:', ticket);
         }
+
+        // 👤 USER REGISTERED - Track new user registration
+        if (topic === 'user.registered') {
+          console.log('👤 New user registered:', event.user_id, `(${event.name})`);
+          // You could add user analytics tracking here if needed
+        }
       },
     });
 
@@ -62,5 +80,11 @@ async function startConsumer() {
     console.warn(`[Kafka Consumer] unavailable: ${err.message}`);
   }
 }
+
+process.on('SIGINT', async () => {
+  await consumer.disconnect();
+  console.log('[Analytics] Kafka consumer disconnected');
+  process.exit(0);
+});
 
 module.exports = { startConsumer };

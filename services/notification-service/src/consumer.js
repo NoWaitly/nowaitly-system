@@ -32,8 +32,11 @@ async function startConsumer() {
     await consumer.connect();
     console.log('✅ Kafka Consumer connected !');
 
-    await consumer.subscribe({ topic: 'ticket.called', fromBeginning: false });
-    await consumer.subscribe({ topic: 'user.registered', fromBeginning: false });
+    // Subscribe to multiple topics
+    await consumer.subscribe({ 
+      topics: ['ticket.called', 'user.registered', 'ticket.created'],
+      fromBeginning: false 
+    });
 
     await consumer.run({
       eachMessage: async ({ topic, message }) => {
@@ -42,27 +45,42 @@ async function startConsumer() {
         try {
           data = JSON.parse(message.value.toString());
         } catch (err) {
-          console.error('Invalid message format');
+          console.error('[Notification] Invalid message format:', err.message);
           return;
         }
 
         console.log(`[Kafka Consumer] topic="${topic}":`, data);
 
+        // 🎫 TICKET CALLED - Send notification to user
         if (topic === 'ticket.called') {
           await saveNotification(db, {
             user_id: data.user_id,
             ticket_id: data.ticket_id,
             type: 'PUSH',
-            message: `🎫 Votre ticket #${data.number} est appelé !`,
+            message: `🎫 Votre ticket #${data.number} est appelé ! Veuillez vous présenter au guichet.`,
           });
+          console.log('✅ Push notification sent for ticket.called');
         }
 
+        // 👤 USER REGISTERED - Send welcome email
         if (topic === 'user.registered') {
           await saveNotification(db, {
             user_id: data.user_id,
             type: 'EMAIL',
-            message: `👋 Bienvenue ${data.name} !`,
+            message: `👋 Bienvenue ${data.name}! 🎉 Votre compte NoWaitly a été créé avec succès. Email: ${data.email}`,
           });
+          console.log('✅ Welcome email sent for user.registered');
+        }
+
+        // 🎫 TICKET CREATED - Optional: send confirmation to user
+        if (topic === 'ticket.created') {
+          await saveNotification(db, {
+            user_id: data.user_id,
+            ticket_id: data.ticket_id,
+            type: 'PUSH',
+            message: `✅ Ticket #${data.number} créé. Type de service: ${data.service_type}. Merci de patienter.`,
+          });
+          console.log('✅ Confirmation notification sent for ticket.created');
         }
       },
     });
