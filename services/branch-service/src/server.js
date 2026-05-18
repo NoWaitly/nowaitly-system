@@ -16,5 +16,4 @@ server.bindAsync('0.0.0.0:50055', grpc.ServerCredentials.createInsecure(), (err,
   if (err) { console.error('[Branch Service] Error:', err); return; }
   console.log(`[Branch Service] started on port ${port}`);
 });
-  }
-);
+  

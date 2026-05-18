@@ -90,7 +90,20 @@ const service = {
       callback(null, { success: true });
     });
   },
+
+
+  // Ajoute ça dans le service object
+  getUserByEmail: (call, callback) => {
+  db.get('SELECT * FROM users WHERE email = ?', [call.request.email], (err, u) => {
+    if (err) return callback({ code: grpc.status.INTERNAL, message: err.message });
+    if (!u) return callback({ code: grpc.status.NOT_FOUND, message: 'User not found' });
+    callback(null, { user: u });
+  });
+},
+
 };
+
+
 
 const server = new grpc.Server();
 server.addService(userProto.UserService.service, service);

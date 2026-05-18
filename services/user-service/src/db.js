@@ -21,7 +21,9 @@ db.serialize(() => {
       name       TEXT NOT NULL,
       email      TEXT UNIQUE NOT NULL,
       phone      TEXT NOT NULL,
-      created_at TEXT NOT NULL
+      created_at TEXT NOT NULL,
+      updated_at TEXT
+
     )
   `);
 

@@ -24,7 +24,8 @@ db.serialize(() => {
       number       INTEGER NOT NULL,
       status       TEXT DEFAULT 'waiting',
       created_at   TEXT NOT NULL,
-      called_at    TEXT DEFAULT ''
+      called_at    TEXT DEFAULT '',
+      closed_at TEXT DEFAULT ''
     )
   `);
 
