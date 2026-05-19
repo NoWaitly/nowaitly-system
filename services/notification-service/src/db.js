@@ -1,5 +1,5 @@
 const { createRxDatabase, addRxPlugin } = require('rxdb');
-const { getRxStorageMemory } = require('rxdb/plugins/storage-memory');
+const { getRxStorageMemory } = require('rxdb/plugins/memory');
 const { RxDBDevModePlugin } = require('rxdb/plugins/dev-mode');
 const { wrappedValidateAjvStorage } = require('rxdb/plugins/validate-ajv');
 // Add dev-mode plugin

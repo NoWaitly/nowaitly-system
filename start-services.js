@@ -39,6 +39,12 @@ const services = [
     dir: './services/branch-service/src',
     entry: 'server.js',
     env: { PORT: 50055 }
+  },
+  {
+    name: 'API Gateway',
+    dir: './api-gateway/src',
+    entry: 'server.js',
+    env: { PORT: 3000 }
   }
 ];
 

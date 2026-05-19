@@ -25,7 +25,7 @@ server.addService(analyticsProto.AnalyticsService.service, {
   getTicketStats,
 });
 
-server.bindAsync('0.0.0.0:50054', grpc.ServerCredentials.createInsecure(), (err, port) => {
+server.bindAsync(`0.0.0.0:${process.env.PORT || 50053}`, grpc.ServerCredentials.createInsecure(), (err, port) => {
   if (err) { console.error('[Analytics Service] Error:', err); return; }
   console.log(`📊 Analytics Service started on port ${port}`);
 });
