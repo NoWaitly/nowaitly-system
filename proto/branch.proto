@@ -1,0 +1,53 @@
+syntax = "proto3";
+package branch;
+
+message Branch {
+  string branch_id = 1;
+  string name = 2;
+  string address = 3;
+  string city = 4;
+  string status = 5;       // OPEN | CLOSED
+}
+
+message Counter {
+  string counter_id = 1;
+  string branch_id = 2;
+  string agent_name = 3;
+  string service_type = 4;
+  string status = 5;       // ACTIVE | INACTIVE | BUSY
+}
+
+message CreateBranchRequest  { string name = 1; string address = 2; string city = 3; }
+message CreateBranchResponse { Branch branch = 1; }
+
+message GetBranchRequest     { string branch_id = 1; }
+message GetBranchResponse    { Branch branch = 1; }
+
+message GetAllBranchesRequest  { }
+message GetAllBranchesResponse { repeated Branch branches = 1; }
+
+message UpdateBranchRequest  { string branch_id = 1; string name = 2; string address = 3; string status = 4; }
+message UpdateBranchResponse { Branch branch = 1; }
+
+message DeleteBranchRequest  { string branch_id = 1; }
+message DeleteBranchResponse { bool success = 1; }
+
+message CreateCounterRequest  { string branch_id = 1; string agent_name = 2; string service_type = 3; }
+message CreateCounterResponse { Counter counter = 1; }
+
+message GetBranchCountersRequest  { string branch_id = 1; }
+message GetBranchCountersResponse { repeated Counter counters = 1; }
+
+message UpdateCounterStatusRequest  { string counter_id = 1; string status = 2; }
+message UpdateCounterStatusResponse { Counter counter = 1; }
+
+service BranchService {
+  rpc CreateBranch         (CreateBranchRequest)         returns (CreateBranchResponse);
+  rpc GetBranch            (GetBranchRequest)             returns (GetBranchResponse);
+  rpc GetAllBranches       (GetAllBranchesRequest)        returns (GetAllBranchesResponse);
+  rpc UpdateBranch         (UpdateBranchRequest)          returns (UpdateBranchResponse);
+  rpc DeleteBranch         (DeleteBranchRequest)          returns (DeleteBranchResponse);
+  rpc CreateCounter        (CreateCounterRequest)         returns (CreateCounterResponse);
+  rpc GetBranchCounters    (GetBranchCountersRequest)     returns (GetBranchCountersResponse);
+  rpc UpdateCounterStatus  (UpdateCounterStatusRequest)   returns (UpdateCounterStatusResponse);
+}

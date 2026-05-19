@@ -1,0 +1,48 @@
+{
+  "name": "nowaitly-system",
+  "version": "1.0.0",
+  "description": "NoWaitly - Distributed Queue Management System",
+  "main": "start-services.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node start-services.js",
+    "start:api-gateway": "node api-gateway/src/server.js",
+    "dev:api-gateway": "nodemon api-gateway/src/server.js",
+    "start:user-service": "node services/user-service/src/server.js",
+    "start:queue-service": "node services/queue-service/src/server.js",
+    "start:branch-service": "node services/branch-service/src/server.js",
+    "start:notification-service": "node services/notification-service/src/server.js",
+    "start:analytics-service": "node services/analytics-service/src/server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/NoWaitly/nowaitly-system.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/NoWaitly/nowaitly-system/issues"
+  },
+  "homepage": "https://github.com/NoWaitly/nowaitly-system#readme",
+  "dependencies": {
+    "@apollo/server": "^4.9.5",
+    "@as-integrations/express4": "^1.1.1",
+    "@grpc/grpc-js": "^1.9.7",
+    "@grpc/proto-loader": "^0.7.10",
+    "cors": "^2.8.5",
+    "express": "^4.18.2",
+    "graphql": "^16.8.1",
+    "kafkajs": "^2.2.4",
+    "rxdb": "^13.0.0",
+    "rxjs": "^7.8.1",
+    "sqlite3": "^5.1.6",
+    "uuid": "^9.0.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}
