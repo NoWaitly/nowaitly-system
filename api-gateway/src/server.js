@@ -64,11 +64,11 @@ app.get('/api/info', (req, res) => {
       info: '/api/info',
     },
     services: {
-      user_service: `${process.env.USER_SERVICE_HOST || 'localhost'}:${process.env.USER_SERVICE_PORT || 50052}`,
-      queue_service: `${process.env.QUEUE_SERVICE_HOST || 'localhost'}:${process.env.QUEUE_SERVICE_PORT || 50051}`,
-      branch_service: `${process.env.BRANCH_SERVICE_HOST || 'localhost'}:${process.env.BRANCH_SERVICE_PORT || 50055}`,
-      notification_service: `${process.env.NOTIFICATION_SERVICE_HOST || 'localhost'}:${process.env.NOTIFICATION_SERVICE_PORT || 50054}`,
-      analytics_service: `${process.env.ANALYTICS_SERVICE_HOST || 'localhost'}:${process.env.ANALYTICS_SERVICE_PORT || 50053}`,
+      user_service: process.env.USER_SERVICE_URL || 'localhost:50052',
+      queue_service: process.env.QUEUE_SERVICE_URL || 'localhost:50051',
+      branch_service: process.env.BRANCH_SERVICE_URL || 'localhost:50055',
+      notification_service: process.env.NOTIFICATION_SERVICE_URL || 'localhost:50054',
+      analytics_service: process.env.ANALYTICS_SERVICE_URL || 'localhost:50053',
     },
   });
 });
@@ -279,11 +279,11 @@ const startServer = async () => {
       console.log(`❤️  Health check: http://${HOST}:${PORT}/api/health`);
       console.log(`ℹ️  API info: http://${HOST}:${PORT}/api/info`);
       console.log('\n📡 Connected gRPC Services:');
-      console.log(`   • User Service: ${process.env.USER_SERVICE_HOST || 'localhost'}:${process.env.USER_SERVICE_PORT || 50052}`);
-      console.log(`   • Queue Service: ${process.env.QUEUE_SERVICE_HOST || 'localhost'}:${process.env.QUEUE_SERVICE_PORT || 50051}`);
-      console.log(`   • Branch Service: ${process.env.BRANCH_SERVICE_HOST || 'localhost'}:${process.env.BRANCH_SERVICE_PORT || 50055}`);
-      console.log(`   • Notification Service: ${process.env.NOTIFICATION_SERVICE_HOST || 'localhost'}:${process.env.NOTIFICATION_SERVICE_PORT || 50054}`);
-      console.log(`   • Analytics Service: ${process.env.ANALYTICS_SERVICE_HOST || 'localhost'}:${process.env.ANALYTICS_SERVICE_PORT || 50053}`);
+      console.log(`   • User Service: ${process.env.USER_SERVICE_URL || 'localhost:50052'}`);
+      console.log(`   • Queue Service: ${process.env.QUEUE_SERVICE_URL || 'localhost:50051'}`);
+      console.log(`   • Branch Service: ${process.env.BRANCH_SERVICE_URL || 'localhost:50055'}`);
+      console.log(`   • Notification Service: ${process.env.NOTIFICATION_SERVICE_URL || 'localhost:50054'}`);
+      console.log(`   • Analytics Service: ${process.env.ANALYTICS_SERVICE_URL || 'localhost:50053'}`);
       console.log('\n');
     });
   } catch (error) {

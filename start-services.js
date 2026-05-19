@@ -59,7 +59,7 @@ const processes = [];
 
 function startService(service) {
   console.log(`\n🚀 Starting ${service.name}...`);
-  
+
   const fullDir = path.join(__dirname, service.dir);
   const env = {
     ...process.env,
@@ -76,7 +76,7 @@ function startService(service) {
 
   // Prefix output with service name
   const prefix = `[${service.name.padEnd(20)}]`;
-  
+
   child.stdout.on('data', (data) => {
     process.stdout.write(`${prefix} ${data.toString()}`);
   });
@@ -101,7 +101,7 @@ function startAllServices() {
   console.log('\n╔════════════════════════════════════════════╗');
   console.log('║     NoWaitly System - Services Launcher    ║');
   console.log('╚════════════════════════════════════════════╝\n');
-  
+
   console.log('📋 Configuration:');
   console.log(`   Kafka Brokers: ${kafkaEnv.KAFKA_BROKERS}`);
   console.log(`   Client ID: ${kafkaEnv.KAFKA_CLIENT_ID}`);
@@ -114,7 +114,7 @@ function startAllServices() {
 
 function stopAllServices() {
   console.log('\n\n🛑 Stopping all services...');
-  
+
   processes.forEach(({ service, child }) => {
     console.log(`   Stopping ${service}...`);
     child.kill('SIGTERM');

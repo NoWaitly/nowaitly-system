@@ -108,7 +108,7 @@ const service = {
 const server = new grpc.Server();
 server.addService(userProto.UserService.service, service);
 
-server.bindAsync('0.0.0.0:50052', grpc.ServerCredentials.createInsecure(), (err, port) => {
+server.bindAsync(`0.0.0.0:${process.env.PORT || 50052}`, grpc.ServerCredentials.createInsecure(), (err, port) => {
   if (err) { console.error('[User Service] Error:', err); return; }
   console.log(`[User Service] started on port ${port}`);
 });

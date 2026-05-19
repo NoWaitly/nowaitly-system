@@ -12,7 +12,7 @@ const branchProto = grpc.loadPackageDefinition(packageDef).branch;
 const server = new grpc.Server();
 server.addService(branchProto.BranchService.service, handlers);
 
-server.bindAsync('0.0.0.0:50055', grpc.ServerCredentials.createInsecure(), (err, port) => {
+server.bindAsync(`0.0.0.0:${process.env.PORT || 50055}`, grpc.ServerCredentials.createInsecure(), (err, port) => {
   if (err) { console.error('[Branch Service] Error:', err); return; }
   console.log(`[Branch Service] started on port ${port}`);
 });

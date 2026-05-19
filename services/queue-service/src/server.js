@@ -116,7 +116,7 @@ const service = {
 const server = new grpc.Server();
 server.addService(queueProto.QueueService.service, service);
 
-server.bindAsync('0.0.0.0:50051', grpc.ServerCredentials.createInsecure(), (err, port) => {
+server.bindAsync(`0.0.0.0:${process.env.PORT || 50051}`, grpc.ServerCredentials.createInsecure(), (err, port) => {
   if (err) { console.error('[Queue Service] Error:', err); return; }
   console.log(`[Queue Service] started on port ${port}`);
 });

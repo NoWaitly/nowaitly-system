@@ -1,15 +1,21 @@
 {
   "name": "nowaitly-system",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "NoWaitly - Distributed Queue Management System",
+  "main": "start-services.js",
   "directories": {
     "doc": "docs"
   },
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node start-services.js",
     "start:api-gateway": "node api-gateway/src/server.js",
-    "dev:api-gateway": "nodemon api-gateway/src/server.js"
+    "dev:api-gateway": "nodemon api-gateway/src/server.js",
+    "start:user-service": "node services/user-service/src/server.js",
+    "start:queue-service": "node services/queue-service/src/server.js",
+    "start:branch-service": "node services/branch-service/src/server.js",
+    "start:notification-service": "node services/notification-service/src/server.js",
+    "start:analytics-service": "node services/analytics-service/src/server.js"
   },
   "repository": {
     "type": "git",
